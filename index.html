@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OMNI-NEXUS ULTIMATE FIT ENGINE</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --bg-main: #020617; 
+            --bg-surface: rgba(15, 23, 42, 0.7); 
+            --bg-surface-solid: #0f172a;
+            --bg-surface-card: #1e293b;
+            --bg-input: #0b1329;
+            --accent-neon: #a3e635; 
+            --accent-neon-glow: rgba(163, 230, 53, 0.35);
+            --accent-blue: #38bdf8;
+            --accent-blue-glow: rgba(56, 189, 248, 0.3);
+            --accent-orange: #fbbf24;
+            --accent-red: #f87171;
+            --accent-purple: #c084fc;
+            --accent-emerald: #34d399;
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8; 
+            --border-color: rgba(255, 255, 255, 0.06);
+            --glass-blur: blur(20px);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        h1, h2, h3, h4, .font-space, .wheel-value.active { font-family: 'Space Grotesk', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 110px; overflow-x: hidden; min-height: 100vh; }
+        .container { padding: 24px 20px; max-width: 480px; margin: 0 auto; position: relative; }
+        
+        /* Animations */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes masterGlow { 0%, 100% { border-color: var(--border-color); } 50% { border-color: var(--accent-neon); } }
+        
+        .tab-content { display: none; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .tab-content.active { display: block; }
+        
+        /* Global UI Elements */
+        .badge { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 30px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; gap: 4px; }
+        .badge-neon { background: rgba(163, 230, 53, 0.1); color: var(--accent-neon); border: 1px solid rgba(163, 230, 53, 0.2); }
+        .badge-blue { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.2); }
+        .badge-purple { background: rgba(192, 132, 252, 0.1); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.2); }
+        .badge-red { background: rgba(248, 113, 113, 0.1); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.2); }
+
+        .block-title-area { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 14px; }
+        .block-title-area h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+        .block-title-area span { font-size: 0.75rem; color: var(--accent-blue); font-weight: 600; cursor: pointer; }
+
+        /* Profile Block */
+        .profile-container { background: var(--bg-surface-solid); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; margin-bottom: 20px; }
+        .profile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .user-meta { display: flex; align-items: center; gap: 14px; }
+        .avatar-frame { width: 52px; height: 52px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-neon)); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--bg-main); font-size: 1.4rem; }
+        .xp-text-flex { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+        .xp-track { width: 100%; height: 8px; background: var(--bg-input); border-radius: 10px; overflow: hidden; }
+        .xp-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-neon)); transition: width 0.5s ease; }
+        
+        /* Master Cards */
+        .premium-card { background: var(--bg-surface-solid); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; margin-bottom: 16px; position: relative; overflow: hidden; }
+        
+        /* Coach Persona Switcher */
+        .coach-selector-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+        .coach-node { background: var(--bg-input); border: 1px solid var(--border-color); padding: 12px 6px; border-radius: 14px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .coach-node i { font-size: 1.2rem; margin-bottom: 6px; display: block; }
+        .coach-node p { font-size: 0.75rem; font-weight: 700; }
+        .coach-node span { font-size: 0.6rem; color: var(--text-muted); display: block; margin-top: 2px; }
+        .coach-node.active { border-color: var(--accent-neon); background: rgba(163, 230, 53, 0.05); color: var(--accent-neon); }
+
+        /* Stats Grid */
+        .matrix-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .matrix-stat-card { background: var(--bg-surface-solid); border: 1px solid var(--border-color); padding: 16px 8px; border-radius: 20px; text-align: center; }
+        .matrix-stat-card i { font-size: 1.2rem; margin-bottom: 6px; display: block; }
+        .matrix-stat-card h4 { font-size: 1.2rem; font-weight: 700; }
+        .matrix-stat-card p { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+
+        /* Quest System */
+        .quest-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--bg-input); border-radius: 14px; border: 1px solid var(--border-color); margin-bottom: 8px; }
+        .quest-details h5 { font-size: 0.85rem; font-weight: 700; }
+        .quest-details p { font-size: 0.72rem; color: var(--text-muted); }
+        .btn-claim-quest { background: var(--accent-neon); color: var(--bg-main); border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+        .btn-claim-quest:disabled { background: var(--bg-surface-card); color: var(--text-muted); cursor: not-allowed; }
+
+        /* Water Systems */
+        .water-flex { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .water-tank { width: 65px; height: 90px; background: var(--bg-input); border: 2px solid var(--border-color); border-radius: 14px; position: relative; overflow: hidden; }
+        .water-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, #0ea5e9, #0284c7); transition: height 0.5s ease; }
+        .water-buttons { flex: 1; display: flex; gap: 8px; }
+        .btn-water { flex: 1; background: var(--bg-input); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; color: white; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-align: center; }
+        .btn-water:active { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+        /* Calendar */
+        .calendar-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .calendar-node { background: var(--bg-surface-solid); border: 1px solid var(--border-color); padding: 10px 4px; border-radius: 12px; text-align: center; cursor: pointer; }
+        .calendar-node p { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; }
+        .calendar-node span { font-size: 0.9rem; font-weight: 700; }
+        .calendar-node.done { background: rgba(52, 211, 153, 0.1); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+        .calendar-node.today { border-color: var(--accent-blue); }
+
+        /* Workout Program Stacks */
+        .program-card { background: var(--bg-surface); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); padding: 20px; border-radius: 20px; border: 1px solid var(--border-color); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .program-left { display: flex; align-items: center; gap: 14px; }
+        .program-icon { width: 44px; height: 44px; background: var(--bg-input); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .program-info h3 { font-size: 1.05rem; font-weight: 700; }
+        .program-info p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* Routine Builder Items */
+        .routine-builder-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-input); padding: 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border-color); }
+        .routine-builder-item label { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+        /* Trophies Vault */
+        .trophy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .trophy-node { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px 6px; text-align: center; opacity: 0.3; transition: 0.3s; }
+        .trophy-node.unlocked { opacity: 1; border-color: var(--accent-orange); background: rgba(251, 191, 36, 0.03); }
+        .trophy-node i { font-size: 1.5rem; color: var(--accent-orange); margin-bottom: 4px; display: block; }
+        .trophy-node p { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); }
+        .trophy-node.unlocked p { color: white; }
+
+        /* Wheel Pickers */
+        .wheel-outer { display: flex; align-items: center; justify-content: space-between; background: var(--bg-input); padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border-color); }
+        .wheel-btn { background: rgba(255,255,255,0.03); border: none; color: white; width: 40px; height: 40px; border-radius: 12px; cursor: pointer; }
+        .wheel-viewport { display: flex; gap: 15px; flex: 1; justify-content: center; align-items: center; height: 40px; overflow: hidden; pointer-events: none; }
+        .wheel-value { font-size: 1.1rem; color: rgba(255,255,255,0.2); transition: 0.2s; }
+        .wheel-value.active { font-size: 1.5rem; color: var(--accent-blue); font-weight: 700; }
+
+        /* Select Input styling */
+        select.premium-select { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-input); color: white; font-size: 0.88rem; outline: none; }
+
+        /* Overlays & Immersive Player */
+        .screen-overlay { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 100%; background: var(--bg-main); display: none; padding: 24px 20px; z-index: 1000; overflow-y: auto; }
+        .btn-back { background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); color: white; padding: 10px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; margin-bottom: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        
+        #immersive-player-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #02040a; z-index: 10000; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 60px 24px; text-align: center; }
+        .chronometer-circle { width: 200px; height: 200px; border-radius: 50%; background: var(--bg-input); display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 40px 0; border: 3px solid rgba(255,255,255,0.02); box-shadow: 0 0 40px rgba(56,189,248,0.05); }
+        #player-timer-digits { font-size: 4.5rem; font-weight: 800; color: white; }
+        
+        .btn-player { padding: 16px; border-radius: 14px; border: none; font-size: 0.9rem; font-weight: 800; cursor: pointer; width: 100%; text-transform: uppercase; }
+        .btn-player.prime { background: var(--accent-neon); color: var(--bg-main); }
+        .btn-player.abort { background: rgba(255,255,255,0.02); border: 1px solid rgba(248,113,113,0.2); color: var(--accent-red); margin-top: 10px; }
+
+        /* Floating Launcher & Nav Dock */
+        .floating-trigger { position: fixed; bottom: 100px; right: calc(50% - 220px); width: 56px; height: 56px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-neon)); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--bg-main); font-size: 1.3rem; box-shadow: 0 8px 24px rgba(56,189,248,0.3); z-index: 900; }
+        @media(max-width: 480px) { .floating-trigger { right: 24px; } }
+        
+        .bottom-nav-dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 80px; background: rgba(2, 6, 23, 0.95); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--border-color); z-index: 5000; padding-bottom: 10px; }
+        .nav-node { color: var(--text-muted); cursor: pointer; text-align: center; font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 65px; position: relative; }
+        .nav-node i { font-size: 1.25rem; transition: 0.2s; }
+        .nav-node.active { color: var(--accent-neon); }
+        .nav-node.active i { transform: translateY(-3px); }
+
+        #hud-toast { position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%); background: #059669; color: white; padding: 12px 24px; border-radius: 14px; font-weight: 700; font-size: 0.85rem; z-index: 12000; display: none; text-align: center; box-shadow: 0 10px 25px rgba(5,150,105,0.3); }
+    </style>
+</head>
+<body>
+
+    <div id="hud-toast">SYSTEM SYNCHRONIZED</div>
+
+    <div id="immersive-player-modal">
+        <div>
+            <div id="player-phase-tag" class="badge badge-blue">PREPARATION</div>
+            <h2 id="player-title" style="margin-top:10px; font-size:1.8rem;">STARTING</h2>
+            <p id="player-desc" style="color:var(--text-muted); font-size:0.85rem; margin-top:8px; max-width:300px;"></p>
+        </div>
+        
+        <div class="chronometer-circle">
+            <div id="player-timer-digits">05</div>
+            <div id="player-label-sub" style="font-size:0.65rem; letter-spacing:1px; color:var(--text-muted);">READY</div>
+        </div>
+        
+        <div style="width:100%; max-width:300px;">
+            <button id="btn-player-action" class="btn-player prime" onclick="handlePlayerActionClick()">SKIP</button>
+            <button class="btn-player abort" onclick="terminatePlayerSession()">ABORT</button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <div class="user-meta">
+                        <div class="avatar-frame">Ω</div>
+                        <div>
+                            <span id="user-rank" style="font-size:0.65rem; color:var(--accent-neon); font-weight:700; letter-spacing:0.5px;">BRONZE RECRUIT</span>
+                            <h3 style="font-size:1.05rem; margin-top:-2px;">Omni Athlete</h3>
+                        </div>
+                    </div>
+                    <div id="user-level" class="badge badge-neon">LVL 1</div>
+                </div>
+                <div class="xp-bar-wrapper">
+                    <div class="xp-text-flex">
+                        <span>Neural Progression Matrix</span>
+                        <span id="xp-ratio">0 / 100 XP</span>
+                    </div>
+                    <div class="xp-track"><div id="xp-fill-bar" class="xp-fill"></div></div>
+                </div>
+            </div>
+
+            <h4 style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Select Tactical Coach Persona</h4>
+            <div class="coach-selector-box">
+                <div id="coach-army" class="coach-node active" onclick="switchCoachPersona('army')"><i class="fas fa-user-ninja"></i><p>Sersan Militer</p><span>Disiplin Keras</span></div>
+                <div id="coach-sage" class="coach-node" onclick="switchCoachPersona('sage')"><i class="fas fa-spa"></i><p>Motivator Bijak</p><span>Fokus & Tenang</span></div>
+                <div id="coach-anime" class="coach-node" onclick="switchCoachPersona('anime')"><i class="fas fa-fire-flame-curved"></i><p>Anime Mentor</p><span>Semangat Jiwa</span></div>
+            </div>
+
+            <div class="premium-card" style="text-align:center; padding:16px;">
+                <p id="coach-speech-bubble" style="font-size:0.85rem; font-style:italic; font-weight:500;">"Memuat instruksi taktis..."</p>
+            </div>
+
+            <div class="matrix-stats-grid">
+                <div class="matrix-stat-card"><i class="fas fa-fire" style="color: var(--accent-orange);"></i><h4 id="stat-calories">0</h4><p>Kcal Burned</p></div>
+                <div class="matrix-stat-card"><i class="fas fa-droplet" style="color: var(--accent-blue);"></i><h4 id="stat-water">0.0L</h4><p>Hydration</p></div>
+                <div class="matrix-stat-card"><i class="fas fa-bolt" style="color: var(--accent-neon);"></i><h4 id="stat-streak">0 d</h4><p>Active Streak</p></div>
+            </div>
+
+            <div class="block-title-area">
+                <h2>Daily Quest Board</h2>
+                <span class="badge badge-purple" id="quest-count-badge">3 Available</span>
+            </div>
+            <div id="quest-board-anchor"></div>
+
+            <div class="block-title-area">
+                <h2>Fluid Tracker</h2>
+                <span id="water-progress-string" class="badge badge-blue">0 / 2500 mL</span>
+            </div>
+            <div class="premium-card">
+                <div class="water-flex">
+                    <div class="water-tank"><div id="water-fluid-fill" class="water-fill"></div></div>
+                    <div class="water-buttons">
+                        <button class="btn-water" onclick="addWaterHydration(250)"><i class="fas fa-glass-water"></i><br>+250mL</button>
+                        <button class="btn-water" onclick="addWaterHydration(500)"><i class="fas fa-bottle-water"></i><br>+500mL</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="block-title-area">
+                <h2>Operational Logs</h2>
+                <span onclick="factoryResetLogs()" style="color:var(--accent-red);">Clear Analytics</span>
+            </div>
+            <div id="calendar-row-anchor" class="calendar-strip"></div>
+        </div>
+
+        <div id="tab-workouts" class="tab-content">
+            <div class="block-title-area">
+                <h2>Sub-Sector Matrix</h2>
+                <span class="badge badge-neon">Sirkuit Mandiri</span>
+            </div>
+            
+            <div class="program-card" onclick="openExerciseOverlay('DADA')">
+                <div class="program-left">
+                    <div class="program-icon" style="color:var(--accent-blue);"><i class="fas fa-shield-halved"></i></div>
+                    <div class="program-info"><h3>Dada & Bahu Depan</h3><p>Isolasi m. pectoralis major</p></div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--text-muted); font-size:0.8rem;"></i>
+            </div>
+
+            <div class="program-card" onclick="openExerciseOverlay('PUNGGUNG')">
+                <div class="program-left">
+                    <div class="program-icon" style="color:var(--accent-orange);"><i class="fas fa-dna"></i></div>
+                    <div class="program-info"><h3>Punggung & Sayap</h3><p>Aktivasi posterior chain rumahan</p></div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--text-muted); font-size:0.8rem;"></i>
+            </div>
+
+            <div class="program-card" onclick="openExerciseOverlay('PERUT')">
+                <div class="program-left">
+                    <div class="program-icon" style="color:var(--accent-red);"><i class="fas fa-cubes"></i></div>
+                    <div class="program-info"><h3>Inti Tengah (Core)</h3><p>Kompresi stabilitas dinding rektus</p></div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--text-muted); font-size:0.8rem;"></i>
+            </div>
+
+            <div class="program-card" onclick="openExerciseOverlay('KAKI')">
+                <div class="program-left">
+                    <div class="program-icon" style="color:var(--accent-emerald);"><i class="fas fa-running"></i></div>
+                    <div class="program-info"><h3>Paha & Daya Ledak</h3><p>Rekrutmen kuadrisep & gluteus</p></div>
+                </div>
+                <i class="fas fa-chevron-right" style="color:var(--text-muted); font-size:0.8rem;"></i>
+            </div>
+
+            <div class="block-title-area">
+                <h2>Custom Routine Builder</h2>
+                <span class="badge badge-purple">DIY Circuit</span>
+            </div>
+            <div class="premium-card">
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">Rakit sirkuit latihan kustommu sendiri di bawah ini:</p>
+                <div id="custom-builder-anchor"></div>
+                <button class="btn-player prime" style="padding:12px; font-size:0.8rem; margin-top:10px;" onclick="launchCustomBuiltCircuit()"><i class="fas fa-play"></i> Jalankan Sirkuit Kustom</button>
+            </div>
+        </div>
+
+        <div id="tab-trophies" class="tab-content">
+            <div class="block-title-area">
+                <h2>Trophy Vault</h2>
+                <span class="badge badge-blue">Milestones Locked</span>
+            </div>
+            <div id="trophy-vault-anchor" class="trophy-grid"></div>
+
+            <div class="block-title-area" style="margin-top:24px;">
+                <h2>DIY Mechanical Blueprints</h2>
+            </div>
+            <div class="premium-card">
+                <h4 style="font-size:1rem; margin-bottom:6px;">🧱 Dumbbell Semen Progresif</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">Pakai pipa paralon besi 3/4 inci sepanjang 35cm. Cor kedua ujung wadah botol minum bekas 1.5L menggunakan semen dan pasir kerikil padat. Sempurna untuk sirkuit gerakan bicep curl dan lateral raises.</p>
+            </div>
+            <div class="premium-card">
+                <h4 style="font-size:1rem; margin-bottom:6px;">🎒 Heavy Tactical Sandbag</h4>
+                <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">Gunakan tas ransel tebal tidak terpakai. Isi 3-4 kantong plastik tebal dengan pasir masing-masing seberat 3kg, lakban melingkar penuh agar kedap udara dan aman bocor. Jadikan beban tambahan saat Squat atau Push Up.</p>
+            </div>
+        </div>
+
+        <div id="tab-metrics" class="tab-content">
+            <div class="block-title-area">
+                <h2>Mathematical Bio-Engine</h2>
+                <span class="badge badge-purple">Mifflin Formula</span>
+            </div>
+            
+            <div class="premium-card">
+                <div style="margin-bottom:16px;">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:8px;">Gender Biologis</span>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <button id="gender-m" class="btn-water" style="border-color:var(--accent-blue);" onclick="changeGenderConfig('male')">MALE</button>
+                        <button id="gender-f" class="btn-water" onclick="changeGenderConfig('female')">FEMALE</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:6px;">Usia Target (Tahun)</span>
+                    <div class="wheel-outer">
+                        <button class="wheel-btn" onclick="tweakMetricWheel('usia', -1)"><i class="fas fa-minus"></i></button>
+                        <div class="wheel-viewport" id="wheel-view-usia"></div>
+                        <button class="wheel-btn" onclick="tweakMetricWheel('usia', 1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:6px;">Berat Badan Aktual (Kg)</span>
+                    <div class="wheel-outer">
+                        <button class="wheel-btn" onclick="tweakMetricWheel('berat', -1)"><i class="fas fa-minus"></i></button>
+                        <div class="wheel-viewport" id="wheel-view-berat"></div>
+                        <button class="wheel-btn" onclick="tweakMetricWheel('berat', 1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:6px;">Tinggi Badan Statis (Cm)</span>
+                    <div class="wheel-outer">
+                        <button class="wheel-btn" onclick="tweakMetricWheel('tinggi', -1)"><i class="fas fa-minus"></i></button>
+                        <div class="wheel-viewport" id="wheel-view-tinggi"></div>
+                        <button class="wheel-btn" onclick="tweakMetricWheel('tinggi', 1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; display:block; margin-bottom:6px;">Aktivitas Fisik & Goal</span>
+                    <select id="select-goal" class="premium-select" onchange="runComplexCalorieMath()">
+                        <option value="gain">Bulking (+400 Kcal Surplus)</option>
+                        <option value="maintain" selected>Maintenance (Normal)</option>
+                        <option value="lose">Cutting (-400 Kcal Defisit)</option>
+                    </select>
+                </div>
+
+                <div id="metrics-output-box" style="background:rgba(0,0,0,0.2); border-radius:14px; padding:14px; border:1px solid var(--border-color);"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="circuit-list-overlay" class="screen-overlay">
+        <button class="btn-back" onclick="closeExerciseOverlay()"><i class="fas fa-arrow-left"></i> Kembali</button>
+        <h2 id="overlay-title" style="font-size:1.6rem; margin-bottom:2px;">Matrix Latihan</h2>
+        <p id="overlay-subtitle" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:20px;"></p>
+        
+        <div id="overlay-exercises-container"></div>
+        
+        <div style="height:80px;"></div>
+        <div class="floating-trigger" onclick="launchFullCircuitPlayback()"><i class="fas fa-play"></i></div>
+    </div>
+
+    <div class="bottom-nav-dock">
+        <div class="nav-node active" onclick="switchMainTab('dashboard', this)"><i class="fas fa-grip"></i>Dash</div>
+        <div class="nav-node" onclick="switchMainTab('workouts', this)"><i class="fas fa-dumbbell"></i>Matrix</div>
+        <div class="nav-node" onclick="switchMainTab('trophies', this)"><i class="fas fa-trophy"></i>Vault</div>
+        <div class="nav-node" onclick="switchMainTab('metrics', this)"><i class="fas fa-chart-line"></i>Metrics</div>
+    </div>
+
+    <script>
+        /* STATE ENGINE ARCHITECTURE */
+        let state = {
+            gender: 'male', usia: 18, berat: 60, tinggi: 165,
+            calories: 0, water: 0, streak: 0, xp: 0, level: 1,
+            coach: 'army',
+            calendar: [0, 0, 0, 0, 0, 0, 0],
+            quests: [
+                { id: 'q1', text: 'Minum Cairan Hidrasi', desc: 'Isi air minum minimal 500mL', target: 500, current: 0, reward: 30, claimed: false },
+                { id: 'q2', text: 'Sirkuit Penghancur Kalori', desc: 'Bakar energi hingga mencapai 70 Kcal', target: 70, current: 0, reward: 50, claimed: false },
+                { id: 'q3', text: 'Konsistensi Neural', desc: 'Selesaikan satu gerakan sirkuit apa saja', target: 1, current: 0, reward: 40, claimed: false }
+            ],
+            trophies: [
+                { id: 't1', icon: 'fa-droplet', title: 'Hydration God' },
+                { id: 't2', icon: 'fa-fire', title: 'Calorie Shred' },
+                { id: 't3', icon: 'fa-dumbbell', title: 'Iron Warrior' },
+                { id: 't4', icon: 'fa-crown', title: 'Level 5 Elite' }
+            ]
+        };
+
+        /* MASTER DATA POOL */
+        const exercisesDB = {
+            'DADA': {
+                sub: 'Penajaman serat m. pectoralis major & trisep.',
+                list: [
+                    { name: 'Standard Push-Up', desc: 'Turunkan badan lurus, siku membentuk sudut 45 derajat.', time: 30 },
+                    { name: 'Wide Grip Push-Up', desc: 'Lebarkan posisi telapak tangan untuk tekanan pectoral lateral.', time: 30 },
+                    { name: 'Diamond Push-Up', desc: 'Rapatkan jempol dan telunjuk demi mengincar dada bagian tengah.', time: 30 }
+                ]
+            },
+            'PUNGGUNG': {
+                sub: 'Aktivasi m. latissimus dorsi & belikat tanpa alat gantung.',
+                list: [
+                    { name: 'Prone Y-T-W Raises', desc: 'Tengkurap, gerakkan tangan membentuk huruf Y, T, W secara kontinu.', time: 30 },
+                    { name: 'Superman Hold Static', desc: 'Tengkurap, angkat dada dan paha secara bersamaan, kunci di atas.', time: 30 },
+                    { name: 'Prone Towel Pulldown', desc: 'Tengkurap, tarik handuk sekencang mungkin ke arah dada.', time: 30 }
+                ]
+            },
+            'PERUT': {
+                sub: 'Kompresi absolut silinder core abdominis.',
+                list: [
+                    { name: 'Abdominal Crunch', desc: 'Angkat belikat atas dari lantai, kunci kontraksi perut bawah.', time: 30 },
+                    { name: 'Standard Forearm Plank', desc: 'Tahan posisi horizontal rata, kontraksikan seluruh core.', time: 30 },
+                    { name: 'Russian Twist Isometric', desc: 'Duduk condong ke belakang, putar poros torso kiri dan kanan.', time: 30 }
+                ]
+            },
+            'KAKI': {
+                sub: 'Pemicu pemuaian hipertrofi unit motorik kuadrisep.',
+                list: [
+                    { name: 'Bodyweight Air Squat', desc: 'Turunkan pinggul sejajar lutut, tumpuan merata pada tumit.', time: 30 },
+                    { name: 'Reverse Lunges Dynamic', desc: 'Langkah kaki mundur ke belakang bergantian secara presisi.', time: 30 },
+                    { name: 'Explosive Jump Squat', desc: 'Squat penuh lalu melompat setinggi mungkin ke udara.', time: 30 }
+                ]
+            }
+        };
+
+        const coachSpeeches = {
+            army: [
+                "RECRUIT! Selesai rebahan atau saya hukum push up 100x?! Gerak sekarang!",
+                "Rasa lelah itu cuma ilusi mental lemah! Dorong batas kemampuanmu!",
+                "Disiplin adalah satu-satunya mata uang berharga di sirkuit medan perang ini!"
+            ],
+            sage: [
+                "Napas dengan tenang. Keindahan dari kekuatan fisik dibangun dari ketekunan kecil.",
+                "Tubuhmu adalah kuil suci. Rawatlah dia dengan sirkuit latihan yang seimbang.",
+                "Kemajuan kecil setiap hari akan menghasilkan transformasi besar pada waktunya."
+            ],
+            anime: [
+                "Aura energimu mulai meluap! Mari kita tembus batas kekuatan legendaris kita!",
+                "Jangan menyerah sekarang! Karakter utama selalu bangkit di saat tersulit!",
+                "Ayo berjuang bersama, sampai seluruh dunia terkesima melihat evolusi barumu!"
+            ]
+        };
+
+        let currentActiveSequence = [];
+        let seqIndex = 0;
+        let playerPhase = "PREP"; // PREP, WORK, REST
+        let playerCountdown = 0;
+        let playerInterval = null;
+
+        /* INITIALIZATION LIFECYCLE */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromMemory();
+            initAudioSynth();
+            renderCalendarNodes();
+            renderBuilderCheckboxes();
+            runComplexCalorieMath();
+            updateUINumerics();
+            refreshQuestLayout();
+            refreshTrophyLayout();
+            triggerCoachDialogue();
+        });
+
+        /* WEB AUDIO API SYNTHESIZER MODULE */
+        let audioCtx = null;
+        function initAudioSynth() {
+            window.addEventListener('click', () => {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }, { once: true });
+        }
+        function playBeepTone(freq, duration) {
+            if (!audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { console.log(e); }
+        }
+
+        /* STORAGE MANAGER */
+        function saveStateToMemory() { localStorage.setItem('OMNI_NEXUS_STATE', JSON.stringify(state)); }
+        function loadStateFromMemory() {
+            let cache = localStorage.getItem('OMNI_NEXUS_STATE');
+            if (cache) { try { state = { ...state, ...JSON.parse(cache) }; } catch(e){} }
+        }
+
+        /* TAB NAVIGATION SYSTEM */
+        function switchMainTab(tabName, element) {
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelectorAll('.nav-node').forEach(nn => nn.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            element.classList.add('active');
+        }
+
+        /* COACH MATRIX DISPATCHER */
+        function switchCoachPersona(personaKey) {
+            state.coach = personaKey;
+            document.querySelectorAll('.coach-node').forEach(cn => cn.classList.remove('active'));
+            document.getElementById('coach-' + personaKey).classList.add('active');
+            triggerCoachDialogue();
+            saveStateToMemory();
+        }
+        function triggerCoachDialogue() {
+            let pool = coachSpeeches[state.coach];
+            let rand = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('coach-speech-bubble').innerText = `"${rand}"`;
+        }
+
+        /* WATER HIDRATION CONTROLLER */
+        function addWaterHydration(amount) {
+            state.water += amount;
+            if (state.water > 4000) state.water = 4000;
+            state.quests[0].current += amount;
+            awardExperiencePoints(10);
+            evalQuestObjectives();
+            updateUINumerics();
+            saveStateToMemory();
+            playBeepTone(587.33, 0.15); // D5 note
+        }
+
+        /* EXPERT METABOLIC MATHEMATICAL ENGINE */
+        function tweakMetricWheel(key, step) {
+            state[key] += step;
+            if (state.usia < 1) state.usia = 1;
+            if (state.berat < 20) state.berat = 20;
+            if (state.tinggi < 80) state.tinggi = 80;
+            runComplexCalorieMath();
+            saveStateToMemory();
+        }
+        function changeGenderConfig(gender) {
+            state.gender = gender;
+            document.getElementById('gender-m').style.borderColor = gender === 'male' ? 'var(--accent-blue)' : 'var(--border-color)';
+            document.getElementById('gender-f').style.borderColor = gender === 'female' ? 'var(--accent-blue)' : 'var(--border-color)';
+            runComplexCalorieMath();
+            saveStateToMemory();
+        }
+        function runComplexCalorieMath() {
+            renderMetricWheelView('usia', ' thn');
+            renderMetricWheelView('berat', ' kg');
+            renderMetricWheelView('tinggi', ' cm');
+
+            // Mifflin-St Jeor Clinical Formula
+            let bmr = (10 * state.berat) + (6.25 * state.tinggi) - (5 * state.usia);
+            bmr += (state.gender === 'male') ? 5 : -161;
+            
+            let goal = document.getElementById('select-goal').value;
+            let targetKcal = Math.round(bmr * 1.4); // Multiplied by moderate movement activity modifier
+            if (goal === 'gain') targetKcal += 400;
+            if (goal === 'lose') targetKcal -= 400;
+
+            let hMeters = state.tinggi / 100;
+            let bmi = (state.berat / (hMeters * hMeters)).toFixed(1);
+
+            document.getElementById('metrics-output-box').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <div><span style="font-size:0.6rem; color:var(--text-muted); display:block;">INDEX MASSA TUBUH (BMI)</span><strong style="font-size:1.3rem; color:var(--accent-blue); font-family:'Space Grotesk';">${bmi}</strong></div>
+                    <div style="text-align:right;"><span style="font-size:0.6rem; color:var(--text-muted); display:block;">TARGET ENERGI HARIAN</span><strong style="font-size:1.3rem; color:var(--accent-neon); font-family:'Space Grotesk';">${targetKcal} Kcal</strong></div>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">Rekomendasi Distribusi Makro: <strong style="color:white;">${Math.round(targetKcal*0.3/4)}g Protein</strong>, <strong style="color:white;">${Math.round(targetKcal*0.5/4)}g Karbohidrat</strong>, dan <strong style="color:white;">${Math.round(targetKcal*0.2/9)}g Lemak Sehat</strong>.</div>
+            `;
+        }
+        function renderMetricWheelView(key, unit) {
+            let anchor = document.getElementById(`wheel-view-${key}`);
+            anchor.innerHTML = `
+                <div class="wheel-value">${state[key]-1}</div>
+                <div class="wheel-value active">${state[key]}${unit}</div>
+                <div class="wheel-value">${state[key]+1}</div>
+            `;
+        }
+
+        /* ROUTINE CIRCUIT INTERFACE BUILDER */
+        function renderBuilderCheckboxes() {
+            let anchor = document.getElementById('custom-builder-anchor');
+            anchor.innerHTML = '';
+            let count = 0;
+            for (let cat in exercisesDB) {
+                exercisesDB[cat].list.forEach((ex) => {
+                    anchor.innerHTML += `
+                        <div class="routine-builder-item">
+                            <label for="chk-${count}"><input type="checkbox" id="chk-${count}" data-name="${ex.name}" data-desc="${ex.desc}" checked> &nbsp; ${ex.name}</label>
+                            <span style="font-size:0.7rem; color:var(--accent-neon); font-weight:700;">30s</span>
+                        </div>
+                    `;
+                    count++;
+                });
+            }
+        }
+        function launchCustomBuiltCircuit() {
+            currentActiveSequence = [];
+            document.querySelectorAll('#custom-builder-anchor input[type="checkbox"]').forEach((input) => {
+                if (input.checked) {
+                    currentActiveSequence.push({ name: input.getAttribute('data-name'), desc: input.getAttribute('data-desc'), time: 30 });
+                }
+            });
+            if (currentActiveSequence.length === 0) { alert("Pilih minimal satu gerakan!"); return; }
+            launchPlayerStatePipeline();
+        }
+
+        /* EXERCISE OVERLAY VISIBILITY CONTROL */
+        function openExerciseOverlay(catKey) {
+            let target = exercisesDB[catKey];
+            document.getElementById('overlay-title').innerText = "Sirkuit: " + catKey;
+            document.getElementById('overlay-subtitle').innerText = target.sub;
+            
+            let anchor = document.getElementById('overlay-exercises-container');
+            anchor.innerHTML = '';
+            currentActiveSequence = [];
+
+            target.list.forEach((ex) => {
+                currentActiveSequence.push(ex);
+                anchor.innerHTML += `
+                    <div style="background:var(--bg-surface-solid); padding:16px; border-radius:16px; margin-bottom:10px; border:1px solid var(--border-color);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <h4 style="font-size:1rem; font-weight:700;">${ex.name}</h4>
+                            <span class="badge badge-neon">30 Detik</span>
+                        </div>
+                        <p style="font-size:0.78rem; color:var(--text-muted);">${ex.desc}</p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('circuit-list-overlay').style.display = 'block';
+        }
+        function closeExerciseOverlay() { document.getElementById('circuit-list-overlay').style.display = 'none'; }
+        function launchFullCircuitPlayback() { closeExerciseOverlay(); launchPlayerStatePipeline(); }
+
+        /* REVOLUTIONARY PIPELINE STATE MACHINE WORKOUT PLAYER */
+        function launchPlayerStatePipeline() {
+            seqIndex = 0;
+            document.getElementById('immersive-player-modal').style.display = 'flex';
+            shiftPlayerPhase("PREP");
+        }
+        function shiftPlayerPhase(nextPhase) {
+            playerPhase = nextPhase;
+            clearInterval(playerInterval);
+            let activeEx = currentActiveSequence[seqIndex];
+            
+            if (!activeEx) { concludeCircuitPipeline(); return; }
+
+            if (playerPhase === "PREP") {
+                document.getElementById('player-phase-tag').className = "badge badge-blue";
+                document.getElementById('player-phase-tag').innerText = "SYSTEM PREPARATION";
+                document.getElementById('player-title').innerText = activeEx.name;
+                document.getElementById('player-desc').innerText = "SIAPKAN POSISI TUBUH:\n" + activeEx.desc;
+                playerCountdown = 5;
+                document.getElementById('player-label-sub').innerText = "GET READY";
+                document.getElementById('btn-player-action').innerText = "SKIP WARMUP";
+
+                playerInterval = setInterval(() => {
+                    playerCountdown--;
+                    document.getElementById('player-timer-digits').innerText = (playerCountdown < 10 ? "0" : "") + playerCountdown;
+                    if (playerCountdown > 0 && playerCountdown <= 3) playBeepTone(440, 0.08); // Countdown pip
+                    if (playerCountdown <= 0) { playBeepTone(880, 0.3); shiftPlayerPhase("WORK"); }
+                }, 1000);
+
+            } else if (playerPhase === "WORK") {
+                document.getElementById('player-phase-tag').className = "badge badge-neon";
+                document.getElementById('player-phase-tag').innerText = "EXECUTING EXERCISE";
+                document.getElementById('player-title').innerText = activeEx.name;
+                document.getElementById('player-desc').innerText = activeEx.desc;
+                playerCountdown = activeEx.time;
+                document.getElementById('player-label-sub').innerText = "HANCURKAN BEBAN!";
+                document.getElementById('btn-player-action').innerText = "LEWATI GERAKAN";
+
+                playerInterval = setInterval(() => {
+                    playerCountdown--;
+                    document.getElementById('player-timer-digits').innerText = (playerCountdown < 10 ? "0" : "") + playerCountdown;
+                    if (playerCountdown <= 0) {
+                        playBeepTone(659.25, 0.2); // E5 note
+                        if (seqIndex < currentActiveSequence.length - 1) { shiftPlayerPhase("REST"); } 
+                        else { concludeCircuitPipeline(); }
+                    }
+                }, 1000);
+
+            } else if (playerPhase === "REST") {
+                document.getElementById('player-phase-tag').className = "badge badge-purple";
+                document.getElementById('player-phase-tag').innerText = "MUSCULAR RESPITE";
+                document.getElementById('player-title').innerText = "WAKTU ISTIRAHAT";
+                document.getElementById('player-desc').innerText = "Selanjutnya: " + currentActiveSequence[seqIndex + 1].name;
+                playerCountdown = 15;
+                document.getElementById('player-label-sub').innerText = "AMBIL NAPAS";
+                document.getElementById('btn-player-action').innerText = "SKIP REST";
+
+                playerInterval = setInterval(() => {
+                    playerCountdown--;
+                    document.getElementById('player-timer-digits').innerText = (playerCountdown < 10 ? "0" : "") + playerCountdown;
+                    if (playerCountdown <= 0) { playBeepTone(880, 0.3); seqIndex++; shiftPlayerPhase("WORK"); }
+                }, 1000);
+            }
+            document.getElementById('player-timer-digits').innerText = (playerCountdown < 10 ? "0" : "") + playerCountdown;
+        }
+        function handlePlayerActionClick() {
+            if (playerPhase === "PREP") shiftPlayerPhase("WORK");
+            else if (playerPhase === "WORK") {
+                if (seqIndex < currentActiveSequence.length - 1) shiftPlayerPhase("REST");
+                else concludeCircuitPipeline();
+            } else if (playerPhase === "REST") {
+                seqIndex++; shiftPlayerPhase("WORK");
+            }
+        }
+        function terminatePlayerSession() {
+            clearInterval(playerInterval);
+            document.getElementById('immersive-player-modal').style.display = 'none';
+            triggerSystemHUDToast("❌ PROTOKOL LATIHAN DIBATALKAN");
+        }
+        function concludeCircuitPipeline() {
+            clearInterval(playerInterval);
+            document.getElementById('immersive-player-modal').style.display = 'none';
+            
+            let gainedKcal = currentActiveSequence.length * 25;
+            state.calories += gainedKcal;
+            state.quests[1].current += gainedKcal;
+            state.quests[2].current += 1;
+            
+            let dayIdx = new Date().getDay();
+            state.calendar[dayIdx] = 1;
+            state.streak = 1; // Explicit standard streak retention
+
+            awardExperiencePoints(currentActiveSequence.length * 35);
+            evalQuestObjectives();
+            updateUINumerics();
+            renderCalendarNodes();
+            saveStateToMemory();
+            triggerSystemHUDToast(`🎉 SIRKUIT BERHASIL! +${gainedKcal} Kcal Burned.`);
+        }
+
+        /* EXPERIENCE EXPONENT SYSTEMS */
+        function awardExperiencePoints(amount) {
+            state.xp += amount;
+            let cap = state.level * 100;
+            while (state.xp >= cap) {
+                state.xp -= cap;
+                state.level++;
+                cap = state.level * 100;
+                triggerSystemHUDToast(`🌟 LEVEL UP: SEKARANG LEVEL ${state.level}!`);
+            }
+            updateUINumerics();
+        }
+
+        /* LIVE QUEST VALIDATION LAYER */
+        function evalQuestObjectives() {
+            state.quests.forEach(q => {
+                if (q.current >= q.target) q.current = q.target;
+            });
+            refreshQuestLayout();
+            refreshTrophyLayout();
+        }
+        function claimQuestRewards(qId) {
+            let targetQuest = state.quests.find(q => q.id === qId);
+            if (targetQuest && !targetQuest.claimed && targetQuest.current >= targetQuest.target) {
+                targetQuest.claimed = true;
+                awardExperiencePoints(targetQuest.reward);
+                refreshQuestLayout();
+                saveStateToMemory();
+                playBeepTone(1046.5, 0.25); // High C6 reward chime
+            }
+        }
+
+        /* RENDERING DATA LIST DOM NODES */
+        function updateUINumerics() {
+            document.getElementById('stat-calories').innerText = state.calories;
+            document.getElementById('stat-water').innerText = (state.water / 1000).toFixed(1) + "L";
+            document.getElementById('stat-streak').innerText = state.streak + " d";
+            
+            document.getElementById('user-level').innerText = `LVL ${state.level}`;
+            let cap = state.level * 100;
+            document.getElementById('xp-ratio').innerText = `${state.xp} / ${cap} XP`;
+            document.getElementById('xp-fill-bar').style.width = `${(state.xp / cap) * 100}%`;
+
+            document.getElementById('water-progress-string').innerText = `${state.water} / 2500 mL`;
+            let wPct = (state.water / 2500) * 100;
+            document.getElementById('water-fluid-fill').style.height = `${wPct > 100 ? 100 : wPct}%`;
+
+            let rank = "BRONZE RECRUIT";
+            if (state.level >= 5) rank = "SILVER OPERATIVE";
+            if (state.level >= 10) rank = "GOLDEN SHREDDER";
+            document.getElementById('user-rank').innerText = rank;
+        }
+
+        function refreshQuestLayout() {
+            let anchor = document.getElementById('quest-board-anchor');
+            anchor.innerHTML = '';
+            let uncompletedCount = 0;
+            
+            state.quests.forEach(q => {
+                if (!q.claimed) uncompletedCount++;
+                let isReady = q.current >= q.target && !q.claimed;
+                let btnText = q.claimed ? "CLAIMED" : isReady ? "KLAIM" : `${q.current}/${q.target}`;
+                
+                anchor.innerHTML += `
+                    <div class="quest-item" style="${q.claimed ? 'opacity:0.4;' : ''}">
+                        <div class="quest-details">
+                            <h5>${q.text} <small style="color:var(--accent-neon); font-weight:800;">(+${q.reward} XP)</small></h5>
+                            <p>${q.desc}</p>
+                        </div>
+                        <button class="btn-claim-quest" ${!isReady ? 'disabled' : ''} onclick="claimQuestRewards('${q.id}')">${btnText}</button>
+                    </div>
+                `;
+            });
+            document.getElementById('quest-count-badge').innerText = `${uncompletedCount} Available`;
+        }
+
+        function refreshTrophyLayout() {
+            let anchor = document.getElementById('trophy-vault-anchor');
+            anchor.innerHTML = '';
+            
+            // Auto calculate trophy conditions dynamically
+            if (state.water >= 3000) state.trophies[0].unlocked = true;
+            if (state.calories >= 150) state.trophies[1].unlocked = true;
+            if (state.level >= 5) state.trophies[3].unlocked = true;
+            
+            state.trophies.forEach(t => {
+                let isU = t.unlocked === true;
+                anchor.innerHTML += `
+                    <div class="trophy-node ${isU ? 'unlocked' : ''}">
+                        <i class="fas ${t.icon}"></i>
+                        <p>${t.title}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function renderCalendarNodes() {
+            let anchor = document.getElementById('calendar-row-anchor');
+            anchor.innerHTML = '';
+            let days = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+            let today = new Date().getDay();
+
+            for (let i = 0; i < 7; i++) {
+                let statusClass = state.calendar[i] === 1 ? 'done' : '';
+                if (i === today) statusClass += ' today';
+                anchor.innerHTML += `
+                    <div class="calendar-node ${statusClass}" onclick="toggleCalendarCellExplicitly(${i})">
+                        <p>${days[i]}</p>
+                        <span>${i+1}</span>
+                    </div>
+                `;
+            }
+        }
+        function toggleCalendarCellExplicitly(idx) {
+            state.calendar[idx] = state.calendar[idx] === 1 ? 0 : 1;
+            renderCalendarNodes();
+            saveStateToMemory();
+        }
+
+        function factoryResetLogs() {
+            state.calendar = [0, 0, 0, 0, 0, 0, 0];
+            state.calories = 0; state.water = 0; state.streak = 0; state.xp = 0; state.level = 1;
+            state.quests.forEach(q => { q.current = 0; q.claimed = false; });
+            state.trophies.forEach(t => t.unlocked = false);
+            updateUINumerics(); refreshQuestLayout(); refreshTrophyLayout(); renderCalendarNodes();
+            saveStateToMemory(); triggerSystemHUDToast("♻️ MEMORI SISTEM DISETEL ULANG");
+        }
+
+        function triggerSystemHUDToast(msg) {
+            let toast = document.getElementById('hud-toast');
+            toast.innerText = msg; toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+    </script>
+</body>
+</html>
